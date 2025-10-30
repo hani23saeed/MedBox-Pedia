@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedBox-Pedia - موسوعة طبية (تحديث الواجهة)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* تعريف المتغيرات للتصميم العصري */
+        :root {
+            --primary-color: #007bff; /* أزرق طبي جذاب */
+            --secondary-color: #f8f9fa; /* خلفية فاتحة */
+            --text-color: #343a40; /* نص داكن */
+            --sidebar-color: #e9ecef; /* خلفية جانبية */
+            --hover-color: #0056b3;
+            --success-color: #28a745;
+            --error-color: #dc3545;
+            --warning-color: #ffc107;
+            --font-family: 'Cairo', sans-serif;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --modal-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            padding: 0;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            direction: rtl; /* لغة عربية */
+        }
+
+        /* القسم الأول: شريط علوي (الرأس) */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px; /* تقليل الارتفاع قليلاً */
+            background-color: white;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* تعديل التخطيط الداخلي للـ top-bar لتطبيق الطلب 2 */
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .app-logo {
+            width: 40px; /* حجم مناسب للشعار */
+            height: 40px;
+            object-fit: contain;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--primary-color);
+            margin: 0; 
+            letter-spacing: 1px;
+        }
+        
+        /* شريط التنقل الرئيسي */
+        .nav-links {
+            display: flex;
+            gap: 10px; 
+            flex-grow: 1; /* للسماح بالتوزيع الأفضل */
+            justify-content: center; /* توسيط الأزرار الرئيسية */
+        }
+
+        .nav-button {
+            background-color: transparent;
+            color: var(--text-color);
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.3s;
+            border-radius: 8px;
+            outline: none;
+            display: flex;
+            align-items: center;
+            gap: 8px; 
+            white-space: nowrap; 
+        }
+
+        .nav-button i {
+            font-size: 1.1rem; 
+        }
+
+        .nav-button:hover {
+            background-color: var(--sidebar-color);
+        }
+        
+        .nav-button.active {
+            background-color: var(--primary-color);
+            color: white;
+            box-shadow: 0 2px 4px rgba(0, 123, 255, 0.4);
+        }
+
+        /* القائمة المنسدلة للأقسام */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+            flex-shrink: 0; /* لمنع تقلصها */
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: var(--shadow);
+            z-index: 1010; 
+            right: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 5px;
+            text-align: right;
+        }
+
+        .dropdown-content a {
+            color: var(--text-color);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            text-align: right;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .dropdown-content a:hover {
+            background-color: var(--sidebar-color);
+            color: var(--primary-color);
+        }
+        
+        .dropdown-content .divider {
+            height: 1px;
+            background-color: #eee;
+            margin: 5px 0;
+        }
+
+        .dropdown:hover .dropdown-content, .dropdown.open .dropdown-content {
+            display: block;
+        }
+
+
+        /* التخطيط الرئيسي */
+        .main-container {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            min-height: calc(100vh - 60px); 
+        }
+
+        /* القائمة الجانبية (لم يتغير) */
+        .sidebar {
+            width: 300px;
+            background-color: white;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            margin-bottom: 20px;
+        }
+
+        #search-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            text-align: right;
+            transition: border-color 0.3s;
+            font-family: var(--font-family);
+        }
+        
+        #search-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .content-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+            flex-grow: 1; 
+            overflow-y: auto;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+
+        .content-list li {
+            padding: 12px 5px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+            text-align: right;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .content-list li:hover {
+            background-color: var(--sidebar-color);
+        }
+        
+        .content-list li.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* تصميم أيقونة الحذف */
+        .delete-icon {
+            color: var(--error-color); 
+            margin-right: 10px; 
+            cursor: pointer; 
+            float: left;
+            padding: 5px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .delete-icon:hover {
+            background-color: rgba(220, 53, 69, 0.2);
+            color: #880d19;
+        }
+
+        .no-content {
+            color: #6c757d;
+            font-style: italic;
+            cursor: default !important;
+            border-bottom: none !important;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .sidebar-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 700;
+            transition: background-color 0.3s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-family);
+        }
+
+        .sidebar-button i {
+            font-size: 1rem;
+        }
+
+        .sidebar-button:hover {
+            background-color: var(--hover-color);
+            transform: translateY(-1px);
+        }
+
+        .save-button {
+            background-color: var(--success-color) !important; 
+        }
+
+        .save-button:hover {
+             background-color: #1e7e34 !important;
+        }
+        
+        .cancel-button {
+            background-color: var(--error-color) !important;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-family: var(--font-family);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .cancel-button:hover {
+            background-color: #c82333 !important;
+        }
+        
+        /* زر تحميل الملف الجديد */
+        #load-file-btn {
+            background-color: var(--warning-color);
+            color: var(--text-color);
+            font-weight: 700;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-family);
+        }
+
+        #load-file-btn:hover {
+            background-color: #e0a800;
+        }
+
+        /* واجهة العرض الرئيسية (لم تتغير) */
+        .main-content {
+            flex-grow: 1;
+            background-color: white;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            border-radius: 8px;
+            min-height: 80vh;
+        }
+        
+        .main-content h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--sidebar-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+            font-size: 2rem;
+            text-align: right; 
+        }
+        
+        /* تصميم الأكورديون (لم يتغير) */
+        .accordion-item {
+            border: 1px solid #e0e0e0;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .accordion-header {
+            background-color: var(--sidebar-color);
+            padding: 15px;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between; 
+            align-items: center;
+            transition: background-color 0.3s;
+            color: var(--text-color);
+            text-align: right; 
+        }
+        
+        .accordion-header > div {
+            display: flex;
+            align-items: center;
+        }
+
+        .accordion-header:hover {
+            background-color: #dbe0e5;
+        }
+
+        .accordion-content {
+            padding: 20px;
+            border-top: 1px solid #e0e0e0;
+            display: none; 
+            text-align: justify;
+            line-height: 1.8;
+            white-space: pre-wrap; 
+            color: #555;
+        }
+        
+        .accordion-header .icon {
+            font-size: 1.2rem;
+            transition: transform 0.3s;
+            color: var(--primary-color);
+        }
+
+        .accordion-header.active .icon {
+            transform: rotate(180deg);
+            color: var(--hover-color);
+        }
+        
+        /* تصميم نتائج البحث (لم يتغير) */
+        .search-result-card {
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .search-result-card:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .search-header {
+            background-color: #ffffff !important;
+            border-bottom: 1px dashed #ccc;
+        }
+        
+        .search-header:hover {
+            background-color: #f5f5f5 !important;
+        }
+        
+        /* ====================================================
+        تحسينات القائمة المنبثقة (المودال) - تم التعديل
+        ====================================================
+        */
+        .form-overlay, .modal {
+            position: fixed;
+            z-index: 3000;
+            right: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0; 
+            visibility: hidden;
+            transition: opacity 0.3s ease-in-out, visibility 0.3s ease-in-out;
+        }
+        
+        .form-overlay.show, .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .form-container, .modal-content {
+            background-color: white;
+            padding: 30px;
+            box-shadow: var(--modal-shadow);
+            border-radius: 12px;
+            width: 90%; 
+            max-height: 90vh; 
+            overflow-y: auto; 
+            text-align: right;
+            border: 3px solid var(--primary-color);
+            transform: translateY(-20px); 
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        @media (min-width: 640px) { 
+            .form-container, .modal-content {
+                max-width: 500px; 
+            }
+        }
+        
+        @media (min-width: 1024px) { 
+             .form-container {
+                max-width: 700px; 
+            }
+        }
+        
+        .form-overlay.show .form-container, .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .form-container h3, .modal-content h4 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            text-align: center;
+            border-bottom: 2px solid var(--sidebar-color);
+            padding-bottom: 10px;
+        }
+
+        /* تعديل تخطيط أزرار الإضافة (طلب 1) */
+        #add-options-modal .modal-options-row {
+            display: flex;
+            justify-content: center; 
+            gap: 15px; 
+            margin-bottom: 20px;
+            flex-wrap: wrap; /* للتجاوب */
+        }
+        
+        #add-options-modal .modal-option-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: background-color 0.3s;
+            font-family: var(--font-family);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-grow: 1; /* لجعلها تتمدد بالتساوي */
+            min-width: 150px; 
+        }
+
+        /* تعديل تخطيط أزرار المودال الأولي (طلب 3) */
+        #initial-modal .modal-footer-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        #initial-modal .modal-footer-buttons > * {
+            flex-grow: 1;
+            width: 50%; /* ضمان نفس الحجم */
+            padding: 12px;
+            margin: 0 !important;
+        }
+        
+        #initial-modal .modal-footer-buttons label {
+            display: flex; /* لضمان أن زر التحميل يتمدد بشكل صحيح */
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-direction: column;
+                padding: 10px;
+                align-items: flex-end;
+            }
+            .top-bar-left {
+                width: 100%;
+                justify-content: space-between; /* الشعار والأقسام على الطرفين */
+            }
+            .logo-container {
+                gap: 5px;
+            }
+            .logo-text {
+                font-size: 1.3rem;
+            }
+            .app-logo {
+                width: 30px;
+                height: 30px;
+            }
+            .nav-links {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 5px;
+                width: 100%;
+                margin-top: 10px;
+            }
+            .nav-button {
+                padding: 8px 10px;
+                font-size: 0.8rem;
+            }
+            .main-container {
+                flex-direction: column;
+                padding: 10px;
+                gap: 10px;
+            }
+            .sidebar {
+                width: 100%;
+                order: 2; 
+                min-height: auto;
+            }
+            .main-content {
+                order: 1; 
+                padding: 15px;
+            }
+            .dropdown-content {
+                right: auto;
+                left: 0;
+                min-width: 100%;
+            }
+            .form-container, .modal-content {
+                width: 95%; 
+                padding: 20px;
+                max-width: none; 
+            }
+            
+            #initial-modal .modal-footer-buttons {
+                flex-direction: column;
+            }
+            
+            #add-options-modal .modal-options-row {
+                flex-direction: column;
+            }
+            
+            #add-options-modal .modal-option-btn {
+                min-width: 100%;
+            }
+            
+        }
+    </style>
+</head>
+<body>
+
+    <!-- تم تعديل الشريط العلوي ليتضمن الشعار واسم البرنامج وزر الأقسام (طلب 2) -->
+    <header class="top-bar">
+        <div class="top-bar-left">
+            <div class="logo-container">
+                <!-- الشعار المرفق -->
+                <img src="uploaded:MedBox-13.png-723f5423-6b3d-487f-b5a2-728b8817892c" alt="MedBox Logo" class="app-logo">
+                <h1 class="logo-text">MedBox-Pedia</h1>
+            </div>
+
+            <div class="dropdown" id="sections-dropdown">
+                <button class="nav-button" id="sections-btn"><i class="fas fa-sitemap"></i> الأقسام ▼</button>
+                <div class="dropdown-content" id="sections-menu">
+                    <!-- العناصر ستضاف هنا بواسطة JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- أزرار الفئات الرئيسية -->
+        <nav class="nav-links">
+            <button class="nav-button active" data-content-type="anatomy" id="anatomy-btn"><i class="fas fa-bone"></i> تشريح وفيزيولوجيا</button>
+            <button class="nav-button" data-content-type="diseases" id="diseases-btn"><i class="fas fa-viruses"></i> الأمراض</button>
+            <button class="nav-button" data-content-type="labs" id="labs-btn"><i class="fas fa-vial"></i> التحاليل الطبية</button>
+        </nav>
+    </header>
+
+    <main class="main-container">
+        <!-- القائمة الجانبية (لم تتغير) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <input type="text" id="search-input" placeholder="🔍 بحث في المحتوى كامل..." aria-label="Search">
+                <p id="filter-status" style="font-size: 0.9rem; color: var(--primary-color); text-align: right; margin-top: 10px; display: none;">
+                    <i class="fas fa-filter"></i> فلتر القسم: <span id="current-filter-name" style="font-weight: 700;"></span>
+                </p>
+            </div>
+            
+            <ul class="content-list" id="sidebar-content-list">
+                <li class="no-content">اختر فئة من الشريط العلوي أو أضف محتوى.</li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <button id="load-file-btn"><i class="fas fa-folder-open"></i> تحميل ملف البيانات (JSON) </button>
+                <input type="file" id="file-input" accept=".json">
+                
+                <button id="login-btn" class="sidebar-button"><i class="fas fa-sign-in-alt"></i> تسجيل الدخول</button>
+                <div id="admin-controls" style="display: none; justify-content: flex-end; gap: 10px;">
+                    <button id="add-btn" class="sidebar-button"><i class="fas fa-plus-circle"></i> إضافة</button>
+                    <button id="save-btn" class="sidebar-button save-button"><i class="fas fa-save"></i> حفظ كملف بيانات (JSON)</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- واجهة العرض الرئيسية (لم تتغير) -->
+        <section class="main-content" id="main-display-area">
+            <h2>مرحباً بك في MedBox-Pedia</h2>
+            <p style="font-size: 1.1rem; color: #6c757d;">لتحميل بياناتك المحفوظة، اضغط على زر "تحميل ملف البيانات (JSON)" الموجود في الشريط الجانبي.</p>
+        </section>
+    </main>
+    
+    <!-- Modals for Add/Confirm/Initial State -->
+
+    <!-- مودال خيارات الإضافة (تم تعديل التخطيط ليكون أفقيًا مع زر الإلغاء بالأسفل) - (طلب 1) -->
+    <div id="add-options-modal" class="modal">
+        <div class="modal-content">
+            <h4><i class="fas fa-plus-square"></i> اختر ما تود إضافته:</h4>
+            <div class="modal-options-row">
+                <button class="modal-option-btn" data-add-type="disease" id="add-disease-option"><i class="fas fa-thermometer-half"></i> إضافة مرض</button>
+                <button class="modal-option-btn" data-add-type="labs" id="add-lab-option"><i class="fas fa-flask"></i> إضافة تحليل</button>
+                <button class="modal-option-btn" data-add-type="anatomy" disabled title="غير مفعل حالياً" style="background-color: #6c757d;"><i class="fas fa-x-ray"></i> إضافة تشريح وفيزيولوجيا</button>
+            </div>
+            <button class="cancel-button" style="width: 100%; max-width: 300px; margin: 15px auto 0 auto; display: block;" onclick="toggleModal('add-options-modal', false);"><i class="fas fa-times-circle"></i> إلغاء وإغلاق</button>
+        </div>
+    </div>
+    
+    <!-- نماذج الإضافة (لم تتغير) -->
+    <div id="add-disease-form-modal" class="form-overlay">
+        <div class="form-container">
+            <h3><i class="fas fa-plus-circle"></i> إدخال بيانات مرض جديد</h3>
+            <form id="add-disease-form">
+                <label for="disease-section"><i class="fas fa-th-list"></i> اسم القسم (مثل: الجهاز التنفسي):</label> 
+                <input type="text" id="disease-section" required><br>
+
+                <label for="disease-name"><i class="fas fa-syringe"></i> اسم المرض:</label> 
+                <input type="text" id="disease-name" required><br>
+                
+                <label for="disease-definition"><i class="fas fa-info-circle"></i> التعريف:</label> 
+                <textarea id="disease-definition"></textarea><br>
+                
+                <label for="disease-mechanism"><i class="fas fa-stethoscope"></i> الآلية المرضية:</label> 
+                <textarea id="disease-mechanism"></textarea><br>
+                
+                <label for="disease-types"><i class="fas fa-tags"></i> الأنواع:</label> 
+                <textarea id="disease-types"></textarea><br>
+                
+                <label for="disease-causes"><i class="fas fa-bug"></i> الأسباب:</label> 
+                <textarea id="disease-causes"></textarea><br>
+                
+                <label for="disease-symptoms"><i class="fas fa-notes-medical"></i> الأعراض والعلامات:</label> 
+                <textarea id="disease-symptoms"></textarea><br>
+                
+                <label for="disease-complications"><i class="fas fa-exclamation-triangle"></i> المضاعفات:</label> 
+                <textarea id="disease-complications"></textarea><br>
+                
+                <label for="disease-treatment"><i class="fas fa-apple-alt"></i> المعالجة الغذائية:</label> 
+                <textarea id="disease-treatment"></textarea><br>
+                
+                <div class="form-buttons">
+                    <button type="submit" class="sidebar-button save-button"><i class="fas fa-check-circle"></i> حفظ البيانات مؤقتاً</button>
+                    <button type="button" class="cancel-button" onclick="toggleModal('add-disease-form-modal', false);"><i class="fas fa-times"></i> إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-lab-form-modal" class="form-overlay">
+        <div class="form-container">
+            <h3><i class="fas fa-flask"></i> إدخال بيانات تحليل طبي جديد</h3>
+            <form id="add-lab-form">
+                <label for="lab-section"><i class="fas fa-th-list"></i> اسم القسم (مثل: تحاليل الدم):</label> 
+                <input type="text" id="lab-section" required><br>
+
+                <label for="lab-name"><i class="fas fa-vial"></i> اسم التحليل:</label> 
+                <input type="text" id="lab-name" required><br>
+                
+                <label for="lab-english-name"><i class="fas fa-language"></i> الاسم باللغة الانجليزية (الاختصار):</label> 
+                <input type="text" id="lab-english-name"><br>
+
+                <label for="lab-definition"><i class="fas fa-info-circle"></i> التعريف:</label> 
+                <textarea id="lab-definition"></textarea><br>
+                
+                <label for="lab-values"><i class="fas fa-chart-line"></i> القيم الطبيعية:</label> 
+                <textarea id="lab-values" placeholder="مثل: 70-100 mg/dL"></textarea><br>
+                
+                <label for="lab-high-symptoms"><i class="fas fa-arrow-up"></i> أعراض الارتفاع:</label> 
+                <textarea id="lab-high-symptoms"></textarea><br>
+                
+                <label for="lab-low-symptoms"><i class="fas fa-arrow-down"></i> أعراض الانخفاض:</label> 
+                <textarea id="lab-low-symptoms"></textarea><br>
+                
+                <label for="lab-notes"><i class="fas fa-sticky-note"></i> ملاحظات هامة:</label> 
+                <textarea id="lab-notes"></textarea><br>
+                
+                <div class="form-buttons">
+                    <button type="submit" class="sidebar-button save-button"><i class="fas fa-check-circle"></i> حفظ البيانات مؤقتاً</button>
+                    <button type="button" class="cancel-button" onclick="toggleModal('add-lab-form-modal', false);"><i class="fas fa-times"></i> إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- مودال الترحيب الأولي (تم تعديل تخطيط الأزرار السفلية) - (طلب 3) -->
+    <div id="initial-modal" class="modal show">
+        <div class="modal-content">
+            <h4><i class="fas fa-upload"></i> تحميل البيانات المحفوظة</h4>
+            <p>لاستخدام بياناتك السابقة، يرجى تحميل ملف بيانات MedBox-Pedia المحفوظ على جهازك. إذا لم يكن لديك ملف، يمكنك البدء ببيانات فارغة.</p>
+            <p style="color: var(--error-color); font-weight: bold;"><i class="fas fa-exclamation-circle"></i> ملاحظة: لا يتم حفظ البيانات تلقائياً، يجب الضغط على "حفظ كملف بيانات" لتنزيل ملف جديد بعد كل إضافة.</p>
+            <div class="modal-footer-buttons">
+                <!-- زر التحميل -->
+                <label for="file-input" class="sidebar-button" style="background-color: var(--warning-color); color: var(--text-color);"><i class="fas fa-folder-open"></i> تحميل ملف (JSON)</label>
+                <!-- زر البدء ببيانات فارغة -->
+                <button class="cancel-button" onclick="loadInitialData();"><i class="fas fa-play-circle"></i> البدء ببيانات فارغة</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- مودال التأكيد المخصص للحذف (لم يتغير) -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content">
+            <h4><i class="fas fa-trash-alt"></i> تأكيد عملية الحذف</h4>
+            <p id="confirm-modal-message" style="font-size: 1.1rem; margin-bottom: 25px;">هل أنت متأكد من حذف هذا العنوان؟</p>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <button id="confirm-delete-btn" class="cancel-button" style="background-color: var(--error-color) !important; width: 120px;"><i class="fas fa-check"></i> تأكيد الحذف</button>
+                <button id="cancel-delete-btn" class="sidebar-button" style="background-color: #6c757d; width: 120px;"><i class="fas fa-times"></i> إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // البيانات الافتراضية
+        const USER_ADMIN = 'hani';
+        const PASS_ADMIN = 'hani';
+        const defaultData = {
+            sections: ['الجهاز التنفسي', 'الجهاز الهضمي', 'الجهاز العصبي', 'الجهاز الدوري', 'تحاليل الدم', 'تحاليل البول'],
+            diseases: [
+                { id: 101, section: 'الجهاز التنفسي', name: 'الربو الشعبي', definition: 'مرض تنفسي مزمن يتميز بالتهاب وتضيق الممرات الهوائية. يسبب نوبات متكررة من ضيق التنفس والصفير.', mechanism: 'زيادة حساسية القصبات الهوائية للمثيرات، مما يؤدي إلى انقباض العضلات الملساء وزيادة إفراز المخاط.', types: 'ربو خارجي، ربو داخلي.', causes: 'حساسية، تدخين، عدوى فيروسية.', symptoms: 'صفير عند التنفس، سعال، ضيق في الصدر.', complications: 'توقف تنفسي.', treatment: 'تجنب المثيرات، أدوية موسعة للقصبات، كورتيكوستيرويدات مستنشقة.' },
+                { id: 102, section: 'الجهاز الهضمي', name: 'قرحة المعدة', definition: 'تآكل في بطانة المعدة أو الأمعاء الدقيقة. غالباً ما تسببها بكتيريا هيليكوباكتر بيلوري أو استخدام المسكنات لفترة طويلة.', mechanism: 'فشل الطبقة الواقية المخاطية في مقاومة حمض المعدة.', types: 'قرحة معدية، قرحة اثنا عشرية.', causes: 'بكتيريا H. pylori، مضادات الالتهاب اللاستيرويدية.', symptoms: 'ألم حارق في البطن يزداد سوءًا عند الجوع.', complications: 'نزيف هضمي، انثقاب.', treatment: 'مضادات الحموضة، مضادات حيوية للقضاء على البكتيريا.' },
+                { id: 103, section: 'الجهاز التنفسي', name: 'الالتهاب الرئوي', definition: 'عدوى تصيب إحدى الرئتين أو كلتيهما، تسبب امتلاء الحويصلات الهوائية بالسوائل أو القيح.', mechanism: 'غزو البكتيريا أو الفيروسات للحويصلات الهوائية مما يؤدي إلى استجابة التهابية وتراكم السوائل.', types: 'بكتيري، فيروسي، فطري.', causes: 'بكتيريا (مثل المكورات الرئوية)، فيروسات (مثل الأنفلونزا).', symptoms: 'حمى، سعال مع بلغم، ألم في الصدر، صعوبة في التنفس.', complications: 'انصباب جنبي، تعفن الدم.', treatment: 'مضادات حيوية، علاج داعم.' },
+            ],
+            anatomy: [
+                { id: 301, section: 'الجهاز الهضمي', name: 'القولون (التشريح)', definition: 'القولون هو الجزء الأخير من القناة الهضمية. يمتص الماء والأملاح المتبقية من الطعام غير المهضوم ويخزن الفضلات قبل إخراجها.', mechanism: 'يُشار إلى آليته بوظيفة الامتصاص وتشكيل البراز.' }
+            ],
+            labs: [
+                { id: 201, section: 'تحاليل الدم', name: 'سكر الدم الصائم', englishName: 'FBS (Fasting Blood Sugar)', definition: 'يقيس مستوى الجلوكوز في الدم بعد صيام 8-10 ساعات لتقييم احتمالية الإصابة بالسكري.', values: '70-100 mg/dL', highSymptoms: 'تبول متكرر، عطش شديد، تعب وإرهاق، فقدان وزن.', lowSymptoms: 'تعرق، رجفة، دوخة، ارتباك، خفقان.', notes: 'يجب تأكيد القراءة المرتفعة باختبار آخر مثل اختبار تحمل الجلوكوز لتشخيص السكري.' },
+                { id: 202, section: 'الجهاز الهضمي', name: 'إنزيمات الكبد (ALT)', englishName: 'ALT (Alanine Aminotransferase)', definition: 'إنزيم يوجد بشكل رئيسي في خلايا الكبد. يشير ارتفاع مستواه في الدم إلى تلف خلايا الكبد.', values: '0 - 45 U/L', highSymptoms: 'اليرقان، تعب، غثيان، ألم في الربع العلوي الأيمن من البطن.', lowSymptoms: 'نادراً ما يشير إلى مشكلة صحية.', notes: 'يرتفع ALT بشكل حاد في حالة التهاب الكبد الحاد.' },
+
+            ]
+        };
+        
+        let allData = JSON.parse(JSON.stringify(defaultData)); 
+        
+        // المتغيرات لحالة البرنامج
+        let currentContentType = 'anatomy'; 
+        let currentSectionFilter = null; 
+        let isLoggedIn = false;
+        let pendingDelete = null; 
+        
+        // العناصر الرئيسية
+        const sectionsMenu = document.getElementById('sections-menu');
+        const navButtons = document.querySelectorAll('.nav-button[data-content-type]');
+        const sidebarContentList = document.getElementById('sidebar-content-list');
+        const mainDisplayArea = document.getElementById('main-display-area');
+        const loginBtn = document.getElementById('login-btn');
+        const adminControls = document.getElementById('admin-controls');
+        const addBtn = document.getElementById('add-btn');
+        const saveBtn = document.getElementById('save-btn');
+        const searchInput = document.getElementById('search-input');
+        const initialModal = document.getElementById('initial-modal');
+        const fileInput = document.getElementById('file-input');
+        const loadFileBtn = document.getElementById('load-file-btn');
+        const filterStatus = document.getElementById('filter-status');
+        const currentFilterName = document.getElementById('current-filter-name');
+        
+        // عناصر الإضافة والنماذج
+        const addOptionsModal = document.getElementById('add-options-modal');
+        const addDiseaseOption = document.getElementById('add-disease-option');
+        const addDiseaseFormModal = document.getElementById('add-disease-form-modal'); 
+        const addDiseaseForm = document.getElementById('add-disease-form'); 
+        const addLabOption = document.getElementById('add-lab-option'); 
+        const addLabFormModal = document.getElementById('add-lab-form-modal'); 
+        const addLabForm = document.getElementById('add-lab-form'); 
+        
+        // عناصر مودال التأكيد
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+
+
+        // وظيفة مساعدة لإظهار/إخفاء المودالز
+        function toggleModal(modalId, show) {
+            const modal = document.getElementById(modalId);
+            if (show) {
+                modal.classList.add('show');
+            } else {
+                modal.classList.remove('show');
+            }
+        }
+        
+        // وظيفة مساعدة لترجمة اسم الفئة
+        function contentTypeToArabic(type) {
+            if (type === 'diseases') return 'الأمراض';
+            if (type === 'anatomy') return 'التشريح وفيزيولوجيا';
+            if (type === 'labs') return 'التحاليل الطبية';
+            return type;
+        }
+
+        // 1. وظيفة تنزيل البيانات كملف JSON (الحفظ)
+        function downloadData() {
+            const dataStr = JSON.stringify(allData, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `MedBox-Pedia_Data_${new Date().toISOString().slice(0, 10)}.json`; 
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('💾 تم تنزيل ملف البيانات بنجاح. تذكر تحميله في المرة القادمة!');
+        }
+        
+        // 2. وظيفة تحميل البيانات من ملف JSON
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                try {
+                    const loadedData = JSON.parse(event.target.result);
+                    if (loadedData.sections && loadedData.diseases && loadedData.anatomy && loadedData.labs) {
+                        allData = loadedData;
+                        toggleModal('initial-modal', false); 
+                        initializeAppContent();
+                        alert('✅ تم تحميل البيانات بنجاح!');
+                    } else {
+                        throw new Error("هيكل ملف البيانات غير صحيح.");
+                    }
+                } catch (error) {
+                    alert(`❌ خطأ في تحميل الملف: ${error.message}. الرجاء التأكد من أن الملف بصيغة JSON وصحيح.`);
+                    // إعادة إظهار المودال إذا فشل التحميل
+                    toggleModal('initial-modal', true); 
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        // 3. تحديث قائمة الأقسام المنسدلة
+        function updateSectionsMenu() {
+            sectionsMenu.innerHTML = '';
+            
+            // إضافة خيار عرض الكل
+            const allLink = document.createElement('a');
+            allLink.href = '#';
+            allLink.textContent = 'عرض كل الأقسام (إلغاء الفلتر)';
+            allLink.dataset.section = 'ALL';
+            allLink.style.fontWeight = 'bold';
+            allLink.style.color = 'var(--error-color)';
+            sectionsMenu.appendChild(allLink);
+            sectionsMenu.appendChild(document.createElement('div')).className = 'divider';
+
+            // دمج الأقسام من جميع الفئات وإزالة التكرارات
+            const diseaseSections = allData.diseases.map(d => d.section).filter(Boolean);
+            const labSections = allData.labs.map(l => l.section).filter(Boolean);
+            const anatomySections = allData.anatomy.map(a => a.section).filter(Boolean);
+            const allUniqueSections = [...new Set([...diseaseSections, ...labSections, ...anatomySections])].sort();
+            
+            allUniqueSections.forEach(section => {
+                const a = document.createElement('a');
+                a.href = '#';
+                a.textContent = section;
+                a.dataset.section = section;
+                sectionsMenu.appendChild(a);
+            });
+        }
+        
+        // 4. تحديث القائمة الجانبية بناءً على نوع المحتوى و فلتر القسم
+        function updateSidebar(contentType, sectionFilter) {
+            currentContentType = contentType;
+            currentSectionFilter = sectionFilter;
+            sidebarContentList.innerHTML = '';
+            
+            // تحديث حالة عرض الفلتر في الشريط الجانبي
+            if (currentSectionFilter && currentSectionFilter !== 'ALL') {
+                filterStatus.style.display = 'block';
+                currentFilterName.textContent = currentSectionFilter;
+            } else {
+                filterStatus.style.display = 'none';
+            }
+
+            searchInput.value = ''; // مسح البحث عند التبديل بين الفئات أو تفعيل الفلتر
+
+            let items = allData[contentType] || [];
+
+            // تطبيق فلتر القسم إذا كان مفعلاً
+            if (currentSectionFilter && currentSectionFilter !== 'ALL') {
+                items = items.filter(item => item.section === currentSectionFilter);
+            }
+
+            // فرز العناصر أبجدياً بالاسم
+            items.sort((a, b) => a.name.localeCompare(b.name));
+
+            if (items.length === 0) {
+                const message = currentSectionFilter && currentSectionFilter !== 'ALL'
+                    ? `لا توجد محتويات (${contentTypeToArabic(contentType)}) مدخلة حالياً في قسم: ${currentSectionFilter}.`
+                    : `لا توجد عناوين رئيسية مدخلة حالياً في فئة ${contentTypeToArabic(contentType)}.`;
+                sidebarContentList.innerHTML = `<li class="no-content">${message}</li>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const li = document.createElement('li');
+                
+                const itemName = document.createElement('span');
+                itemName.textContent = item.name;
+                itemName.style.cursor = 'pointer'; 
+                
+                li.appendChild(itemName);
+
+                // إضافة أيقونة الحذف للمدير (مطلب سابق)
+                if (isLoggedIn) {
+                    const deleteIcon = document.createElement('i');
+                    deleteIcon.className = 'fas fa-trash-alt delete-icon';
+                    deleteIcon.title = `حذف: ${item.name}`;
+                    
+                    deleteIcon.addEventListener('click', (e) => {
+                        e.stopPropagation(); 
+                        pendingDelete = {
+                            id: item.id,
+                            type: contentType,
+                            name: item.name
+                        };
+                        
+                        document.getElementById('confirm-modal-message').innerHTML = `هل أنت متأكد من حذف العنوان <strong>"${item.name}"</strong> من فئة <strong>"${contentTypeToArabic(contentType)}"</strong>؟ <br>هذا الإجراء لا يمكن التراجع عنه قبل حفظ الملف.`;
+                        toggleModal('confirm-modal', true);
+                    });
+                    li.appendChild(deleteIcon);
+                }
+
+                li.dataset.itemId = item.id;
+                li.dataset.contentType = contentType;
+                li.addEventListener('click', () => {
+                    sidebarContentList.querySelectorAll('li').forEach(l => l.classList.remove('active'));
+                    li.classList.add('active');
+                    displayContent(item, contentType);
+                });
+                sidebarContentList.appendChild(li);
+            });
+        }
+        
+        // 4.1. تنفيذ عملية الحذف الفعلية
+        function executeDelete() {
+            if (!pendingDelete) return;
+
+            const { id, type, name } = pendingDelete;
+            
+            const index = allData[type].findIndex(item => item.id == id);
+            
+            if (index > -1) {
+                allData[type].splice(index, 1);
+                
+                // تحديث الواجهة بعد الحذف
+                updateSidebar(currentContentType, currentSectionFilter);
+                mainDisplayArea.innerHTML = `<h2>تم حذف ${name}</h2><p style="color: var(--error-color);">تم حذف العنوان مؤقتاً. لا تنسَ تنزيل ملف بيانات جديد للحفظ الدائم!</p>`;
+                
+                pendingDelete = null;
+                toggleModal('confirm-modal', false);
+            }
+        }
+
+        // 5. عرض المحتوى في واجهة العرض الرئيسية بنظام الأكورديون
+        function displayContent(item, contentType) {
+            
+            const itemSection = item.section || 'عام';
+            const itemEnglishName = item.englishName ? ` (${item.englishName})` : '';
+
+            mainDisplayArea.innerHTML = `
+                <h2>${item.name} ${itemEnglishName} <small style="color:#6c757d; font-size:1.2rem;">(قسم: ${itemSection})</small></h2>
+            `;
+            
+            let contentStructure = [];
+
+            if (contentType === 'diseases') {
+                contentStructure = [
+                    { title: '💡 التعريف', key: 'definition', icon: 'fas fa-info-circle' },
+                    { title: '🔬 الآلية المرضية', key: 'mechanism', icon: 'fas fa-stethoscope' },
+                    { title: '🏷️ الأنواع', key: 'types', icon: 'fas fa-tags' },
+                    { title: '⚠️ الأسباب', key: 'causes', icon: 'fas fa-bug' },
+                    { title: '🤒 الأعراض والعلامات', key: 'symptoms', icon: 'fas fa-notes-medical' },
+                    { title: '❌ المضاعفات', key: 'complications', icon: 'fas fa-exclamation-triangle' },
+                    { title: '🥗 المعالجة الغذائية', key: 'treatment', icon: 'fas fa-apple-alt' }
+                ];
+            } else if (contentType === 'labs') {
+                contentStructure = [
+                    { title: '💡 التعريف', key: 'definition', icon: 'fas fa-info-circle' },
+                    { title: '🇬🇧 الاسم باللغة الانجليزية (الاختصار)', key: 'englishName', icon: 'fas fa-language' },
+                    { title: '📊 القيم الطبيعية', key: 'values', icon: 'fas fa-chart-line' },
+                    { title: '⬆️ أعراض الارتفاع', key: 'highSymptoms', icon: 'fas fa-arrow-up' },
+                    { title: '⬇️ أعراض الانخفاض', key: 'lowSymptoms', icon: 'fas fa-arrow-down' },
+                    { title: '📝 ملاحظات هامة', key: 'notes', icon: 'fas fa-sticky-note' }
+                ];
+            } else if (contentType === 'anatomy') {
+                contentStructure = [
+                    { title: '💡 التعريف', key: 'definition', icon: 'fas fa-info-circle' },
+                    { title: '🔬 الآلية الوظيفية', key: 'mechanism', icon: 'fas fa-stethoscope' }
+                ];
+            }
+
+            contentStructure.forEach(section => {
+                const value = item[section.key] || '';
+                
+                if (section.key === 'englishName' && !value) return; 
+
+                if (value && value.trim()) { 
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'accordion-item';
+                    
+                    itemDiv.innerHTML = `
+                        <div class="accordion-header">
+                            <div style="display: flex; align-items: center; justify-content: flex-end;">
+                                <i class="${section.icon}" style="margin-left: 10px; color: var(--primary-color);"></i>
+                                ${section.title}
+                            </div>
+                            <span class="icon">&#9660;</span> 
+                        </div>
+                        <div class="accordion-content">${value}</div>
+                    `;
+                    mainDisplayArea.appendChild(itemDiv);
+                }
+            });
+
+            // إضافة منطق فتح وإغلاق الأكورديون
+            document.querySelectorAll('.accordion-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    const isActive = this.classList.toggle('active');
+                    const content = this.nextElementSibling;
+                    
+                    document.querySelectorAll('.accordion-content').forEach(c => {
+                        if (c !== content) {
+                            c.style.display = 'none';
+                            c.previousElementSibling.classList.remove('active');
+                        }
+                    });
+
+                    if (isActive) {
+                        content.style.display = "block";
+                    } else {
+                        content.style.display = "none";
+                    }
+                });
+            });
+        }
+        
+        // 6. منطق تسجيل الدخول
+        loginBtn.addEventListener('click', () => {
+            if (isLoggedIn) {
+                isLoggedIn = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> تسجيل الدخول';
+                adminControls.style.display = 'none';
+                updateSidebar(currentContentType, currentSectionFilter); 
+                alert('تم تسجيل الخروج.');
+            } else {
+                const username = prompt('أدخل اسم المستخدم:');
+                if (!username) return; 
+                const password = prompt('أدخل كلمة المرور:');
+                if (!password) return; 
+                
+                if (username === USER_ADMIN && password === PASS_ADMIN) {
+                    isLoggedIn = true;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-out-alt"></i> تسجيل الخروج (مدير)';
+                    adminControls.style.display = 'flex';
+                    updateSidebar(currentContentType, currentSectionFilter); 
+                    alert('مرحباً بك، المدير حاني! تم تفعيل أزرار الإدارة.');
+                } else {
+                    alert('اسم المستخدم أو كلمة المرور غير صحيح.');
+                }
+            }
+        });
+        
+        // 7. منطق زر الإضافة 
+        addBtn.addEventListener('click', () => {
+            if (isLoggedIn) {
+                toggleModal('add-options-modal', true);
+            }
+        });
+        
+        // 8. منطق إظهار نموذج إضافة مرض 
+        addDiseaseOption.addEventListener('click', () => {
+            toggleModal('add-options-modal', false); 
+            toggleModal('add-disease-form-modal', true); 
+            addDiseaseForm.reset(); 
+        });
+
+        // 8.1. منطق إظهار نموذج إضافة تحليل 
+        addLabOption.addEventListener('click', () => {
+            toggleModal('add-options-modal', false);
+            toggleModal('add-lab-form-modal', true);
+            addLabForm.reset();
+        });
+        
+        // 8.2. معالجة إرسال نموذج إضافة مرض 
+        addDiseaseForm.addEventListener('submit', handleAddDiseaseSubmit);
+
+        function handleAddDiseaseSubmit(e) {
+            e.preventDefault();
+            
+            const newDisease = {
+                id: Date.now(), 
+                section: document.getElementById('disease-section').value.trim(),
+                name: document.getElementById('disease-name').value.trim(),
+                definition: document.getElementById('disease-definition').value.trim(),
+                mechanism: document.getElementById('disease-mechanism').value.trim(),
+                types: document.getElementById('disease-types').value.trim(),
+                causes: document.getElementById('disease-causes').value.trim(),
+                symptoms: document.getElementById('disease-symptoms').value.trim(),
+                complications: document.getElementById('disease-complications').value.trim(),
+                treatment: document.getElementById('disease-treatment').value.trim(),
+            };
+
+            if (!newDisease.name || !newDisease.section) {
+                alert('الرجاء إدخال اسم المرض والقسم على الأقل.');
+                return;
+            }
+            
+            allData.diseases.push(newDisease);
+            
+            if (!allData.sections.includes(newDisease.section)) {
+                allData.sections.push(newDisease.section);
+                updateSectionsMenu(); 
+            }
+            
+            toggleModal('add-disease-form-modal', false); 
+            updateSidebar(currentContentType, currentSectionFilter);
+            
+            alert(`✅ تم إضافة "${newDisease.name}" مؤقتاً. لا تنسَ تنزيل ملف بيانات جديد للحفظ الدائم!`);
+        }
+
+        // 8.3. معالجة إرسال نموذج إضافة تحليل 
+        addLabForm.addEventListener('submit', handleAddLabSubmit);
+
+        function handleAddLabSubmit(e) {
+            e.preventDefault();
+
+            const newLab = {
+                id: Date.now(),
+                section: document.getElementById('lab-section').value.trim(),
+                name: document.getElementById('lab-name').value.trim(),
+                englishName: document.getElementById('lab-english-name').value.trim(),
+                definition: document.getElementById('lab-definition').value.trim(),
+                values: document.getElementById('lab-values').value.trim(),
+                highSymptoms: document.getElementById('lab-high-symptoms').value.trim(),
+                lowSymptoms: document.getElementById('lab-low-symptoms').value.trim(),
+                notes: document.getElementById('lab-notes').value.trim(),
+            };
+
+            if (!newLab.name || !newLab.section) {
+                alert('الرجاء إدخال اسم التحليل والقسم على الأقل.');
+                return;
+            }
+
+            allData.labs.push(newLab);
+
+            if (!allData.sections.includes(newLab.section)) {
+                allData.sections.push(newLab.section);
+                updateSectionsMenu(); 
+            }
+            
+            toggleModal('add-lab-form-modal', false);
+
+            updateSidebar(currentContentType, currentSectionFilter);
+            
+            alert(`✅ تم إضافة تحليل "${newLab.name}" مؤقتاً. لا تنسَ تنزيل ملف بيانات جديد للحفظ الدائم!`);
+        }
+
+
+        // 9. منطق التنقل بين الفئات في الشريط العلوي (فلتر مشترك)
+        navButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const contentType = this.dataset.contentType;
+                
+                updateSidebar(contentType, currentSectionFilter);
+                
+                const filterText = currentSectionFilter && currentSectionFilter !== 'ALL' ? ` (مصفى حسب: ${currentSectionFilter})` : '';
+                mainDisplayArea.innerHTML = `<h2>عرض محتوى ${this.textContent.trim()}${filterText}</h2><p>اختر عنواناً من القائمة الجانبية.</p>`;
+            });
+        });
+        
+        // 9.1 منطق اختيار القسم من القائمة المنسدلة (فلتر مشترك)
+        document.getElementById('sections-menu').addEventListener('click', function(e) {
+            if (e.target.tagName === 'A') {
+                e.preventDefault();
+                const selectedSection = e.target.dataset.section;
+                
+                document.getElementById('sections-dropdown').classList.remove('open');
+                searchInput.value = ''; 
+
+                if (selectedSection === 'ALL') {
+                    currentSectionFilter = null;
+                } else {
+                    currentSectionFilter = selectedSection;
+                }
+
+                const activeBtn = document.querySelector('.nav-button.active');
+                const targetContentType = activeBtn ? activeBtn.dataset.contentType : 'anatomy';
+                
+                updateSidebar(targetContentType, currentSectionFilter);
+                
+                const filterText = currentSectionFilter && currentSectionFilter !== 'ALL' ? `قسم: ${currentSectionFilter}` : 'كل الأقسام';
+                mainDisplayArea.innerHTML = `<h2>عرض محتوى ${contentTypeToArabic(targetContentType)}</h2><p>فلتر نشط: ${filterText}</p>`;
+            }
+        });
+        
+        // 9.2 منطق إغلاق وفتح القائمة المنسدلة
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('sections-dropdown');
+            if (dropdown && !dropdown.contains(e.target)) {
+                 dropdown.classList.remove('open');
+            }
+        });
+        
+        document.getElementById('sections-btn').addEventListener('click', function(e) {
+            document.getElementById('sections-dropdown').classList.toggle('open');
+        });
+
+
+        // 10. وظيفة عرض البيانات الكاملة لعنصر بعد البحث 
+        window.displayFullItem = function(itemId, contentType) {
+            const item = allData[contentType].find(i => i.id == itemId);
+            if (item) {
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                const typeButton = document.querySelector(`.nav-button[data-content-type="${contentType}"]`);
+                if (typeButton) typeButton.classList.add('active');
+
+                // بما أن العنصر تم اختياره من البحث، يجب إلغاء أي فلتر قسم نشط
+                currentSectionFilter = null; 
+                searchInput.value = ''; 
+                
+                updateSidebar(contentType, null);
+                displayContent(item, contentType);
+                
+                 const listItem = sidebarContentList.querySelector(`li[data-item-id="${itemId}"]`);
+                 if (listItem) {
+                     listItem.classList.add('active');
+                     listItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                 }
+            } else {
+                alert('❌ لم يتم العثور على هذا العنصر في البيانات.');
+            }
+        }
+        
+        // 11. وظيفة البحث الشامل 
+        function performGlobalSearch(searchTerm) {
+            currentSectionFilter = null; 
+            filterStatus.style.display = 'none';
+
+            sidebarContentList.innerHTML = '<li class="no-content">🔍 جار البحث...</li>';
+            mainDisplayArea.innerHTML = `<h2>🔍 نتائج البحث عن: "${searchTerm}"</h2>`;
+
+            let resultsFound = 0;
+            const searchResults = [];
+            const normalizedSearchTerm = searchTerm.toLowerCase();
+
+            const keysToSearch = ['name', 'englishName', 'definition', 'mechanism', 'types', 'causes', 'symptoms', 'complications', 'treatment', 'values', 'highSymptoms', 'lowSymptoms', 'notes']; 
+
+            ['diseases', 'anatomy', 'labs'].forEach(contentType => {
+                allData[contentType].forEach(item => {
+                    let match = false;
+                    let snippet = '';
+
+                    for (const key of keysToSearch) {
+                        const value = item[key];
+                        if (value && String(value).toLowerCase().includes(normalizedSearchTerm)) {
+                            match = true;
+                            const fullText = String(value);
+                            const index = fullText.toLowerCase().indexOf(normalizedSearchTerm);
+                            const start = Math.max(0, index - 50);
+                            const end = Math.min(fullText.length, index + searchTerm.length + 50);
+                            snippet = `${fullText.substring(start, end)}`;
+                            
+                            snippet = snippet.replace(new RegExp(searchTerm, 'gi'), (match) => `<mark style="background-color: var(--warning-color); padding: 2px; border-radius: 4px;">${match}</mark>`);
+                            
+                            break; 
+                        }
+                    }
+
+                    if (match) {
+                        resultsFound++;
+                        searchResults.push({
+                            type: contentType,
+                            name: item.name,
+                            id: item.id,
+                            section: item.section || 'عام',
+                            snippet: snippet,
+                        });
+                    }
+                });
+            });
+
+            if (resultsFound === 0) {
+                mainDisplayArea.innerHTML += '<p style="color: var(--error-color); font-size: 1.2rem; margin-top: 20px; text-align: center;"><i class="fas fa-frown"></i> لم يتم العثور على أي نتائج مطابقة لطلب البحث.</p>';
+            } else {
+                let resultsHtml = `<p>تم العثور على ${resultsFound} نتيجة عبر جميع الفئات:</p>`;
+                resultsHtml += searchResults.map(result => {
+                    return `
+                        <div class="accordion-item search-result-card" data-item-id="${result.id}" data-item-type="${result.type}">
+                            <div class="accordion-header search-header">
+                                <div style="display: flex; align-items: center; flex-direction: column; align-items: flex-end;">
+                                   <div style="font-size: 1.2rem; font-weight: 900; color: var(--primary-color);">${result.name}</div>
+                                   <small style="color:#6c757d;">[${result.section}] - فئة: ${contentTypeToArabic(result.type)}</small>
+                                </div>
+                                <i class="fas fa-chevron-left" style="font-size: 1rem;"></i>
+                            </div>
+                            <div class="accordion-content" style="display: block;">
+                                <p style="text-align: right; margin-bottom: 15px;">... ${result.snippet} ...</p>
+                                <button onclick="displayFullItem(${result.id}, '${result.type}')" class="sidebar-button" style="width: auto; padding: 8px 15px; margin-top: 10px; display: block; margin-right: auto;"><i class="fas fa-external-link-alt"></i> عرض التفاصيل الكاملة</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                mainDisplayArea.innerHTML += resultsHtml;
+            }
+        }
+
+        // 12. مستمع الإدخال للبحث
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.trim();
+            
+            sidebarContentList.innerHTML = '';
+            
+            if (searchTerm.length >= 2) { 
+                performGlobalSearch(searchTerm);
+            } else {
+                const activeBtn = document.querySelector('.nav-button.active');
+                const activeContentType = activeBtn ? activeBtn.dataset.contentType : 'anatomy';
+                
+                updateSidebar(activeContentType, currentSectionFilter); 
+                
+                const filterText = currentSectionFilter && currentSectionFilter !== 'ALL' ? ` (مصفى حسب: ${currentSectionFilter})` : '';
+                mainDisplayArea.innerHTML = `<h2>عرض محتوى ${contentTypeToArabic(activeContentType)}${filterText}</h2><p>اختر عنواناً من القائمة الجانبية.</p>`;
+            }
+        });
+
+        // 13. وظيفة تشغيل التطبيق بالبيانات الافتراضية
+        function loadInitialData() {
+            allData = JSON.parse(JSON.stringify(defaultData)); 
+            toggleModal('initial-modal', false);
+            initializeAppContent();
+            alert('بدأت ببيانات فارغة. يمكنك إضافة محتوى جديد ثم تنزيل ملف البيانات للحفظ.');
+        }
+
+        // 14. تهيئة محتوى البرنامج (يتم استدعاؤها بعد تحميل البيانات)
+        function initializeAppContent() {
+            updateSectionsMenu();
+            // تفعيل فئة التشريح افتراضياً
+            document.getElementById('anatomy-btn').click();
+        }
+        
+        // 15. إعداد المستمعات للأحداث
+        fileInput.addEventListener('change', handleFileUpload);
+        loadFileBtn.addEventListener('click', () => fileInput.click());
+        saveBtn.addEventListener('click', downloadData); 
+        
+        // 16. مستمعات مودال التأكيد
+        confirmDeleteBtn.addEventListener('click', executeDelete);
+        cancelDeleteBtn.addEventListener('click', () => {
+            pendingDelete = null;
+            toggleModal('confirm-modal', false);
+        });
+
+        // 17. تشغيل النافذة التمهيدية عند التحميل
+        window.onload = function() {
+             if (initialModal.classList.contains('show')) {
+                 // لا تفعل شيئًا، ننتظر تحميل الملف أو الضغط على البدء ببيانات فارغة
+             } else {
+                 initializeAppContent();
+             }
+        };
+    </script>
+</body>
+</html>
